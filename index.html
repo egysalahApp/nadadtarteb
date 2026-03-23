@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق العدد الترتيبي - العربية السهلة</title>
+    
+    <!-- إدراج مكتبة Tailwind CSS للتصميم السريع والمتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- إدراج خط Noto Naskh Arabic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Naskh Arabic', serif;
+            background-color: #ffffff; /* خلفية بيضاء صافية */
+            color: #1f2937; /* لون خط داكن وواضح */
+            font-size: 18px; /* حجم خط أساسي كبير ومقروء */
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        
+        .animate-bounce-short {
+            animation: bounceShort 0.5s ease-out 1;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes bounceShort {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* تحسين مظهر الأزرار عند الضغط */
+        .btn-active {
+            transition: all 0.2s ease;
+        }
+        .btn-active:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- شريط الإعداد والقناة -->
+    <div class="bg-gray-50 border-b-2 border-gray-200 px-4 py-3 sm:px-8 flex flex-col sm:flex-row justify-between items-center gap-3">
+        <div class="text-lg font-bold text-gray-800">
+            إعداد/ محمود صلاح
+        </div>
+        <a href="https://www.youtube.com/egysalah" target="_blank" class="flex items-center gap-2 text-red-600 hover:text-red-700 transition-colors bg-white px-4 py-2 rounded-full border border-red-100 shadow-sm btn-active">
+            <span class="font-bold text-lg">العربية السهلة</span>
+            <!-- أيقونة يوتيوب SVG -->
+            <svg viewBox="0 0 24 24" fill="currentColor" class="w-7 h-7">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+        </a>
+    </div>
+
+    <!-- شريط العنوان الرئيسي للتطبيق -->
+    <header class="bg-emerald-600 text-white p-5 shadow-md flex justify-between items-center mb-8 px-4 sm:px-8">
+        <div class="flex items-center gap-3">
+            <!-- أيقونة الكأس SVG -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 text-yellow-300">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                <path d="M4 22h16"></path>
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+            <h1 class="text-2xl sm:text-3xl font-bold">تحدي العدد الترتيبي</h1>
+        </div>
+        <div id="score-display" class="hidden items-center gap-2 bg-emerald-800 px-4 py-2 rounded-full font-bold text-lg">
+            <!-- أيقونة نجمة SVG -->
+            <svg viewBox="0 0 24 24" fill="#fde047" stroke="#fde047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span id="score-text">0 / 0</span>
+        </div>
+    </header>
+
+    <!-- منطقة عرض المحتوى -->
+    <main id="app-container" class="container mx-auto px-4 sm:px-8 max-w-4xl"></main>
+
+    <script>
+        // --- البيانات والأسئلة ---
+        const LESSON_SUMMARY = `
+العدد الترتيبي هو العدد الذي يُصاغ على وزن (فَاعِل) ليدل على ترتيب الأشياء.
+• القاعدة الذهبية: العدد الترتيبي (على وزن فاعل) يطابق المعدود دائمًا في:
+  1. التذكير والتأنيث (الرابع / الرابعة).
+  2. التعريف والتنكير (ثالث / الثالث).
+  3. الإعراب (الرفع، النصب، الجر).
+• أمثلة: 
+  - قرأتُ الفصلَ الرَّابعَ. (الفصل: مذكر، الرابع: مذكر).
+  - وصلتِ الفائزةُ الثَّالثةُ. (الفائزة: مؤنث، الثالثة: مؤنث).
+`;
+
+        const LEVEL_1_QUESTIONS = [
+            { question: "قرأتُ الفصلَ ........ من الرواية.", options: ["الخامسَ", "الخامسةَ", "خمسة"], correctAnswer: 0, explanation: "المعدود (الفصل) مذكر، لذلك يجب أن يكون العدد الترتيبي مذكرًا (الخامس)." },
+            { question: "حصلت الطالبةُ ........ على الجائزة الأولى.", options: ["السابعُ", "السابعةُ", "سبعُ"], correctAnswer: 1, explanation: "المعدود (الطالبة) مؤنث، فالعدد يطابق ويأتي مؤنثًا (السابعة)." },
+            { question: "أسكن في الطابقِ ........", options: ["التاسعةِ", "التاسعِ", "تسعِ"], correctAnswer: 1, explanation: "المعدود (الطابق) مذكر ومجرور، فالعدد يطابقه (التاسعِ)." },
+            { question: "حفظتُ القصيدةَ ........ من الديوان.", options: ["العاشرَ", "عشرةَ", "العاشرةَ"], correctAnswer: 2, explanation: "المعدود (القصيدة) مؤنث ومنصوب، فالعدد الترتيبي يطابقها فيكون (العاشرةَ)." },
+            { question: "قرأتُ الجزءَ ........ من القرآن الكريم.", options: ["الأولى", "الأولَ", "واحد"], correctAnswer: 1, explanation: "المعدود (الجزء) مذكر، فيطابقه العدد (الأول)." },
+            { question: "فازت المدرسةُ ........ بالمركز الأول.", options: ["الثالثُ", "الثالثةُ", "ثلاث"], correctAnswer: 1, explanation: "المعدود (المدرسة) مؤنث، لذلك يكون العدد مؤنثًا (الثالثة)." },
+            { question: "صعدتُ إلى الدرجةِ ........", options: ["الثامنِ", "الثامنةِ", "ثمانية"], correctAnswer: 1, explanation: "المعدود (الدرجة) مؤنث ومجرور، فالعدد يطابقها (الثامنةِ)." }
+        ];
+
+        const LEVEL_2_QUESTIONS = [
+            { question: "العدد الترتيبي على وزن (فاعل) يخالف المعدود في التذكير والتأنيث.", isTrue: false, explanation: "العدد الترتيبي يُطابق المعدود في كل شيء (التذكير والتأنيث، والتعريف والتنكير، والإعراب)." },
+            { question: "الجملة الصحيحة هي: نجح الطالبُ الرابعةُ.", isTrue: false, explanation: "الصواب: نجح الطالبُ الرابعُ (لأن الطالب مذكر والعدد الترتيبي يطابقه)." },
+            { question: "في الجملة: (الدرسُ السادسُ سهلٌ)، العدد (السادس) طابق المعدود (الدرس) في التذكير.", isTrue: true, explanation: "الدرس مذكر والسادس مذكر، فالمطابقة هنا صحيحة." },
+            { question: "الجملة الصحيحة هي: قرأتُ الصفحةَ الخامسَ.", isTrue: false, explanation: "الصواب: الصفحةَ الخامسةَ (لأن الصفحة مؤنث، فيجب أن يكون العدد مؤنثًا)." },
+            { question: "العدد الترتيبي يطابق المعدود في التعريف والتنكير أيضًا.", isTrue: true, explanation: "مثل: (الطالبُ الأولُ) كلاهما معرفة، أو (طالبٌ أولٌ) كلاهما نكرة." }
+        ];
+
+        const LEVEL_3_QUESTIONS = [
+            { prefix: "احتفلنا بالذكرى (٨)", suffix: "لتأسيس النادي.", options: ["الثامن", "الثامنة", "ثمانية"], correctAnswer: 1, explanation: "الذكرى (مؤنث)، فالعدد يكون (الثامنة)." },
+            { prefix: "يقع بيتي في الشارع (٢)", suffix: "على اليمين.", options: ["الثاني", "الثانية", "اثنان"], correctAnswer: 0, explanation: "الشارع (مذكر)، فالعدد يكون (الثاني)." },
+            { prefix: "وصل المتسابق (٤)", suffix: "إلى خط النهاية.", options: ["الرابعة", "أربعة", "الرابع"], correctAnswer: 2, explanation: "المتسابق (مذكر)، فالعدد يكون (الرابع)." },
+            { prefix: "حصلت على المركز (١)", suffix: "في المسابقة.", options: ["الأولى", "الأول", "واحد"], correctAnswer: 1, explanation: "المركز (مذكر)، فالعدد الترتيبي يكون (الأول)." },
+            { prefix: "شاهدت الحلقة (٩)", suffix: "من المسلسل.", options: ["التاسعة", "التاسع", "تسع"], correctAnswer: 0, explanation: "الحلقة (مؤنث)، فالعدد الترتيبي يكون (التاسعة)." }
+        ];
+
+        // --- حالة التطبيق ---
+        let state = {
+            currentTab: 'welcome',
+            score: { level1: 0, level2: 0, level3: 0 },
+            currentQuestionIndex: 0,
+            selectedOption: null,
+            showFeedback: false
+        };
+
+        const totalPossibleScore = LEVEL_1_QUESTIONS.length + LEVEL_2_QUESTIONS.length + LEVEL_3_QUESTIONS.length;
+
+        // --- الأيقونات (SVG) ---
+        const ICONS = {
+            book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>`,
+            bookMarked: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-20 h-20 text-emerald-600"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path><path d="M10 2v8l3-3 3 3V2"></path></svg>`,
+            arrowLeft: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>`,
+            checkCircle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`,
+            xCircle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`,
+            trophyBig: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-24 h-24 text-yellow-400 mx-auto"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>`,
+            awardBig: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-24 h-24 text-emerald-500 mx-auto"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>`,
+            bookBig: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-24 h-24 text-blue-500 mx-auto"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>`,
+            rotate: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><polyline points="3 6 5 6 21 3"></polyline><path d="M3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6"></path><path d="M21 3v5"></path><path d="M21 3 15 9"></path><path d="M3 6l6 6"></path></svg>`,
+            reload: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>`
+        };
+
+        // --- التحديثات والتنقل ---
+        function updateScoreDisplay() {
+            const scoreDisplay = document.getElementById('score-display');
+            const scoreText = document.getElementById('score-text');
+            const totalScore = state.score.level1 + state.score.level2 + state.score.level3;
+            
+            if (state.currentTab.includes('level') || state.currentTab === 'results') {
+                scoreDisplay.style.display = 'flex';
+                scoreText.innerText = `${totalScore} / ${totalPossibleScore}`;
+            } else {
+                scoreDisplay.style.display = 'none';
+            }
+        }
+
+        function setTab(tab) {
+            state.currentTab = tab;
+            state.currentQuestionIndex = 0;
+            state.selectedOption = null;
+            state.showFeedback = false;
+            render();
+        }
+
+        function selectOption(index, isCorrect, levelKey) {
+            if (state.showFeedback) return;
+            
+            state.selectedOption = index;
+            state.showFeedback = true;
+            
+            if (isCorrect) {
+                state.score[levelKey]++;
+            }
+            render();
+        }
+
+        function nextQuestion(levelQuestionsArray, nextTab) {
+            if (state.currentQuestionIndex < levelQuestionsArray.length - 1) {
+                state.currentQuestionIndex++;
+                state.selectedOption = null;
+                state.showFeedback = false;
+                render();
+            } else {
+                setTab(nextTab);
+            }
+        }
+
+        function resetGame() {
+            state.score = { level1: 0, level2: 0, level3: 0 };
+            setTab('welcome');
+        }
+
+        // --- أجزاء الواجهة ---
+        function getFeedbackCardHTML(isCorrect, explanation) {
+            const bgClass = isCorrect ? 'bg-green-50 border-green-200 text-green-900' : 'bg-red-50 border-red-200 text-red-900';
+            const title = isCorrect ? 'إجابة صحيحة' : 'إجابة خاطئة';
+            const icon = isCorrect ? ICONS.checkCircle : ICONS.xCircle;
+            const iconColorClass = isCorrect ? 'text-green-600' : 'text-red-600';
+
+            return `
+                <div class="mt-8 p-6 rounded-2xl flex items-start gap-4 animate-bounce-short border-2 ${bgClass}">
+                    <div class="${iconColorClass} flex-shrink-0 mt-1">${icon}</div>
+                    <div>
+                        <h4 class="font-bold text-2xl mb-2">${title}</h4>
+                        <p class="text-xl leading-relaxed">${explanation}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderWelcome() {
+            return `
+                <div class="flex flex-col items-center text-center space-y-10 py-12 fade-in">
+                    <div class="bg-emerald-50 p-8 rounded-full border border-emerald-100 shadow-sm">
+                        ${ICONS.bookMarked}
+                    </div>
+                    <div>
+                        <h2 class="text-4xl font-bold text-gray-800 mb-6">أهلًا بك في تحدي العدد الترتيبي!</h2>
+                        <p class="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                            في هذا التدريب، ستختبر مهاراتك في صياغة العدد على وزن (فاعل) من خلال ٣ مستويات ممتعة وتفاعلية.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-5">
+                        <button onclick="setTab('lesson')" class="btn-active flex items-center justify-center gap-2 bg-white text-emerald-700 border-2 border-emerald-600 px-8 py-4 rounded-xl font-bold text-xl hover:bg-emerald-50 shadow-sm">
+                            ${ICONS.book} مراجعة القاعدة
+                        </button>
+                        <button onclick="setTab('level1')" class="btn-active flex items-center justify-center gap-2 bg-emerald-600 text-white px-10 py-4 rounded-xl font-bold text-xl hover:bg-emerald-700 shadow-lg">
+                            ابدأ التحدي ${ICONS.arrowLeft}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLesson() {
+            return `
+                <div class="bg-white rounded-3xl shadow-xl overflow-hidden fade-in border border-gray-100">
+                    <div class="bg-emerald-600 p-6 text-white text-center">
+                        <h2 class="text-3xl font-bold">مراجعة سريعة للقاعدة</h2>
+                    </div>
+                    <div class="p-8 md:p-12 space-y-8">
+                        <div class="whitespace-pre-line text-2xl text-gray-800 leading-loose font-medium">
+                            ${LESSON_SUMMARY}
+                        </div>
+                        <div class="flex justify-center pt-8 border-t border-gray-100">
+                            <button onclick="setTab('level1')" class="btn-active flex items-center gap-2 bg-emerald-600 text-white px-10 py-4 rounded-xl font-bold text-xl hover:bg-emerald-700 shadow-lg">
+                                فهمت، لنبدأ التدريب ${ICONS.checkCircle}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLevel1() {
+            const q = LEVEL_1_QUESTIONS[state.currentQuestionIndex];
+            const isCorrectAnswer = state.selectedOption === q.correctAnswer;
+            
+            let optionsHTML = q.options.map((opt, idx) => {
+                let btnClass = "p-5 text-2xl font-bold rounded-xl border-2 transition-all btn-active ";
+                if (!state.showFeedback) {
+                    btnClass += "bg-white border-gray-200 text-gray-800 hover:border-emerald-500 hover:bg-emerald-50 cursor-pointer";
+                } else {
+                    if (idx === q.correctAnswer) {
+                        btnClass += "bg-green-600 border-green-700 text-white shadow-lg transform scale-105";
+                    } else if (idx === state.selectedOption) {
+                        btnClass += "bg-red-500 border-red-600 text-white";
+                    } else {
+                        btnClass += "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed opacity-70";
+                    }
+                }
+                
+                return `<button ${state.showFeedback ? 'disabled' : ''} onclick="selectOption(${idx}, ${idx === q.correctAnswer}, 'level1')" class="${btnClass}">${opt}</button>`;
+            }).join('');
+
+            return `
+                <div class="fade-in">
+                    <div class="flex justify-between items-center mb-8">
+                        <span class="bg-blue-100 text-blue-900 px-5 py-2 rounded-full font-bold text-lg border border-blue-200">المستوى ١: المطابقة</span>
+                        <span class="text-gray-500 font-bold text-lg">سؤال ${state.currentQuestionIndex + 1} من ${LEVEL_1_QUESTIONS.length}</span>
+                    </div>
+                    
+                    <div class="bg-white p-8 md:p-12 rounded-3xl shadow-lg border border-gray-100 mb-8">
+                        <h3 class="text-3xl font-bold text-gray-900 mb-10 text-center leading-relaxed">
+                            ${q.question.replace('........', '<span class="text-emerald-600 mx-2">( ........ )</span>')}
+                        </h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            ${optionsHTML}
+                        </div>
+
+                        ${state.showFeedback ? getFeedbackCardHTML(isCorrectAnswer, q.explanation) : ''}
+                    </div>
+
+                    ${state.showFeedback ? `
+                        <div class="flex justify-end fade-in">
+                            <button onclick="nextQuestion(LEVEL_1_QUESTIONS, 'level2')" class="btn-active flex items-center gap-2 bg-blue-600 text-white px-8 py-4 rounded-xl font-bold text-xl hover:bg-blue-700 shadow-md">
+                                السؤال التالي ${ICONS.arrowLeft}
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderLevel2() {
+            const q = LEVEL_2_QUESTIONS[state.currentQuestionIndex];
+            const isCorrectAnswer = state.selectedOption === q.isTrue;
+
+            let trueBtnClass = "w-40 py-6 rounded-xl font-bold text-2xl border-2 transition-all flex flex-col items-center gap-3 btn-active ";
+            let falseBtnClass = "w-40 py-6 rounded-xl font-bold text-2xl border-2 transition-all flex flex-col items-center gap-3 btn-active ";
+
+            if (!state.showFeedback) {
+                trueBtnClass += "bg-white border-gray-200 text-green-700 hover:bg-green-50 hover:border-green-500 cursor-pointer";
+                falseBtnClass += "bg-white border-gray-200 text-red-700 hover:bg-red-50 hover:border-red-500 cursor-pointer";
+            } else {
+                if (q.isTrue) {
+                    trueBtnClass += "bg-green-600 border-green-700 text-white shadow-lg transform scale-105";
+                    falseBtnClass += state.selectedOption === false ? "bg-red-500 border-red-600 text-white" : "bg-gray-100 text-gray-400 border-gray-200 opacity-70 cursor-not-allowed";
+                } else {
+                    falseBtnClass += "bg-green-600 border-green-700 text-white shadow-lg transform scale-105";
+                    trueBtnClass += state.selectedOption === true ? "bg-red-500 border-red-600 text-white" : "bg-gray-100 text-gray-400 border-gray-200 opacity-70 cursor-not-allowed";
+                }
+            }
+
+            return `
+                <div class="fade-in">
+                    <div class="flex justify-between items-center mb-8">
+                        <span class="bg-purple-100 text-purple-900 px-5 py-2 rounded-full font-bold text-lg border border-purple-200">المستوى ٢: صواب أم خطأ</span>
+                        <span class="text-gray-500 font-bold text-lg">سؤال ${state.currentQuestionIndex + 1} من ${LEVEL_2_QUESTIONS.length}</span>
+                    </div>
+                    
+                    <div class="bg-white p-8 md:p-12 rounded-3xl shadow-lg border border-gray-100 mb-8 text-center">
+                        <div class="bg-purple-50 p-8 rounded-2xl mb-10 border border-purple-100">
+                             <h3 class="text-3xl font-bold text-purple-900 leading-relaxed">
+                                "${q.question}"
+                            </h3>
+                        </div>
+                     
+                        <div class="flex justify-center gap-6">
+                            <button ${state.showFeedback ? 'disabled' : ''} onclick="selectOption(true, ${q.isTrue === true}, 'level2')" class="${trueBtnClass}">
+                                ${ICONS.checkCircle} صواب
+                            </button>
+                            <button ${state.showFeedback ? 'disabled' : ''} onclick="selectOption(false, ${q.isTrue === false}, 'level2')" class="${falseBtnClass}">
+                                ${ICONS.xCircle} خطأ
+                            </button>
+                        </div>
+
+                        ${state.showFeedback ? getFeedbackCardHTML(isCorrectAnswer, q.explanation) : ''}
+                    </div>
+
+                    ${state.showFeedback ? `
+                        <div class="flex justify-end fade-in">
+                            <button onclick="nextQuestion(LEVEL_2_QUESTIONS, 'level3')" class="btn-active flex items-center gap-2 bg-purple-600 text-white px-8 py-4 rounded-xl font-bold text-xl hover:bg-purple-700 shadow-md">
+                                السؤال التالي ${ICONS.arrowLeft}
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderLevel3() {
+            const q = LEVEL_3_QUESTIONS[state.currentQuestionIndex];
+            const isCorrectAnswer = state.selectedOption === q.correctAnswer;
+
+            let optionsHTML = q.options.map((opt, idx) => {
+                let btnClass = "px-8 py-4 text-2xl font-bold rounded-xl border-2 transition-all btn-active ";
+                if (!state.showFeedback) {
+                    btnClass += "bg-white border-gray-200 text-orange-800 hover:border-orange-500 hover:bg-orange-50 cursor-pointer";
+                } else {
+                    if (idx === q.correctAnswer) {
+                        btnClass += "bg-green-600 border-green-700 text-white shadow-lg transform scale-105";
+                    } else if (idx === state.selectedOption) {
+                        btnClass += "bg-red-500 border-red-600 text-white";
+                    } else {
+                        btnClass += "bg-gray-100 border-gray-200 text-gray-400 opacity-70 cursor-not-allowed";
+                    }
+                }
+                
+                return `<button ${state.showFeedback ? 'disabled' : ''} onclick="selectOption(${idx}, ${idx === q.correctAnswer}, 'level3')" class="${btnClass}">${opt}</button>`;
+            }).join('');
+
+            return `
+                <div class="fade-in">
+                    <div class="flex justify-between items-center mb-8">
+                        <span class="bg-orange-100 text-orange-900 px-5 py-2 rounded-full font-bold text-lg border border-orange-200">المستوى ٣: تحويل الأرقام</span>
+                        <span class="text-gray-500 font-bold text-lg">سؤال ${state.currentQuestionIndex + 1} من ${LEVEL_3_QUESTIONS.length}</span>
+                    </div>
+                    
+                    <div class="bg-white p-8 md:p-12 rounded-3xl shadow-lg border border-gray-100 mb-8 text-center">
+                        <p class="text-gray-600 font-bold text-xl mb-6">اختر الكلمة المناسبة لتحويل الرقم بين القوسين إلى عدد ترتيبي:</p>
+                        
+                        <div class="text-3xl font-bold text-gray-900 mb-10 flex flex-wrap items-center justify-center gap-4 bg-gray-50 py-8 px-4 rounded-2xl border-2 border-dashed border-gray-300">
+                            <span>${q.prefix}</span>
+                            
+                            ${state.showFeedback ? `
+                                <span class="px-5 py-2 rounded-xl border-b-4 ${isCorrectAnswer ? 'bg-green-100 border-green-600 text-green-800' : 'bg-red-100 border-red-600 text-red-800'}">
+                                    ${q.options[state.selectedOption]}
+                                </span>
+                            ` : `
+                                <span class="inline-block w-32 h-12 border-b-4 border-gray-400 bg-white rounded shadow-inner"></span>
+                            `}
+                            
+                            <span>${q.suffix}</span>
+                        </div>
+                        
+                        <div class="flex justify-center flex-wrap gap-5">
+                            ${optionsHTML}
+                        </div>
+
+                        ${state.showFeedback ? getFeedbackCardHTML(isCorrectAnswer, q.explanation) : ''}
+                    </div>
+
+                    ${state.showFeedback ? `
+                        <div class="flex justify-end fade-in">
+                            <button onclick="nextQuestion(LEVEL_3_QUESTIONS, 'results')" class="btn-active flex items-center gap-2 bg-orange-600 text-white px-8 py-4 rounded-xl font-bold text-xl hover:bg-orange-700 shadow-md">
+                                ${state.currentQuestionIndex === LEVEL_3_QUESTIONS.length - 1 ? 'إنهاء التحدي' : 'السؤال التالي'}
+                                ${ICONS.arrowLeft}
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderResults() {
+            const totalScore = state.score.level1 + state.score.level2 + state.score.level3;
+            const percentage = Math.round((totalScore / totalPossibleScore) * 100);
+            
+            let message = "";
+            let icon = null;
+            let color = "";
+
+            if (percentage >= 90) {
+                message = "ممتاز. أداؤك مبهر في العدد والمعدود.";
+                icon = ICONS.trophyBig;
+                color = "text-yellow-600";
+            } else if (percentage >= 70) {
+                message = "عمل رائع. لقد فهمت قاعدة العدد الترتيبي بشكل جيد جدًا.";
+                icon = ICONS.awardBig;
+                color = "text-emerald-600";
+            } else {
+                message = "محاولة جيدة، لكنك تحتاج إلى مراجعة القاعدة والمحاولة مرة أخرى.";
+                icon = ICONS.bookBig;
+                color = "text-blue-600";
+            }
+
+            return `
+                <div class="bg-white rounded-3xl shadow-xl p-10 md:p-14 text-center fade-in border-t-8 border-emerald-500">
+                    <div class="mb-8 animate-bounce-short">
+                        ${icon}
+                    </div>
+                    <h2 class="text-4xl sm:text-5xl font-extrabold mb-6 ${color}">النتيجة النهائية</h2>
+                    <div class="text-7xl font-black text-gray-900 mb-8 tracking-tighter">
+                        ${percentage}%
+                    </div>
+                    <p class="text-2xl font-bold text-gray-700 mb-10 leading-relaxed">${message}</p>
+                    
+                    <div class="bg-gray-50 rounded-2xl p-8 mb-10 border border-gray-200 grid grid-cols-1 sm:grid-cols-3 gap-6">
+                        <div class="text-center sm:border-l border-gray-200 pb-4 sm:pb-0 border-b sm:border-b-0">
+                            <p class="text-lg text-gray-500 font-bold mb-2">المطابقة</p>
+                            <p class="text-4xl font-black text-blue-600">${state.score.level1}/${LEVEL_1_QUESTIONS.length}</p>
+                        </div>
+                        <div class="text-center sm:border-l border-gray-200 pb-4 sm:pb-0 border-b sm:border-b-0">
+                            <p class="text-lg text-gray-500 font-bold mb-2">صواب/خطأ</p>
+                            <p class="text-4xl font-black text-purple-600">${state.score.level2}/${LEVEL_2_QUESTIONS.length}</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-lg text-gray-500 font-bold mb-2">التحويل</p>
+                            <p class="text-4xl font-black text-orange-600">${state.score.level3}/${LEVEL_3_QUESTIONS.length}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row justify-center gap-5">
+                        <button onclick="setTab('lesson')" class="btn-active flex items-center justify-center gap-2 bg-white text-gray-800 border-2 border-gray-300 px-8 py-4 rounded-xl font-bold text-xl hover:bg-gray-50">
+                            ${ICONS.book} مراجعة القاعدة
+                        </button>
+                        <button onclick="resetGame()" class="btn-active flex items-center justify-center gap-2 bg-emerald-600 text-white px-10 py-4 rounded-xl font-bold text-xl hover:bg-emerald-700 shadow-lg">
+                            ${ICONS.reload} إعادة التحدي
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- دالة العرض الرئيسية ---
+        function render() {
+            const container = document.getElementById('app-container');
+            updateScoreDisplay();
+
+            switch(state.currentTab) {
+                case 'welcome': container.innerHTML = renderWelcome(); break;
+                case 'lesson': container.innerHTML = renderLesson(); break;
+                case 'level1': container.innerHTML = renderLevel1(); break;
+                case 'level2': container.innerHTML = renderLevel2(); break;
+                case 'level3': container.innerHTML = renderLevel3(); break;
+                case 'results': container.innerHTML = renderResults(); break;
+            }
+        }
+
+        // بدء التطبيق
+        window.onload = render;
+    </script>
+</body>
+</html>
